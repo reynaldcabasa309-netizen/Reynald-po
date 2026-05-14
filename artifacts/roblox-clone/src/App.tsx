@@ -610,9 +610,11 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
   const [step, setStep] = useState<"select" | "amount" | "confirm" | "sending" | "done">("select");
   const [results, setResults] = useState<RobloxUser[]>([]);
   const [searching, setSearching] = useState(false);
+  const [pendingTyping, setPendingTyping] = useState(false);
   const [friends, setFriends] = useState<RobloxUser[]>([]);
   const [loadingFriends, setLoadingFriends] = useState(false);
   const searchGenRef = useRef(0);
+  const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const AMOUNTS = [25, 50, 100, 200];
 
@@ -858,7 +860,13 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
                     type="search"
                     placeholder="Search by username"
                     value={search}
-                    onChange={e => { setSearch(e.target.value); setShowDropdown(true); }}
+                    onChange={e => {
+                      setSearch(e.target.value);
+                      setShowDropdown(true);
+                      setPendingTyping(true);
+                      if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+                      typingTimerRef.current = setTimeout(() => setPendingTyping(false), 500);
+                    }}
                     onFocus={() => search && setShowDropdown(true)}
                     style={{ flex: 1, background: "none", border: "none", outline: "none", color: "#fff", fontSize: 15 }}
                   />
@@ -868,7 +876,7 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
                   <div style={{ position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0, background: "#252830", borderRadius: 16, boxShadow: "0 4px 16px rgba(0,0,0,0.4)", overflow: "hidden", zIndex: 10 }}>
                     {search.trim().length < 3 ? (
                       <div style={{ padding: "14px", color: "#6b7280", fontSize: 14, textAlign: "center" }}>Type at least 3 characters to search</div>
-                    ) : searching ? (
+                    ) : (searching || pendingTyping) ? (
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "14px", color: "#6b7280", fontSize: 14 }}>
                         <div style={{ width: 16, height: 16, border: "2px solid #4b5563", borderTop: "2px solid #3b82f6", borderRadius: "50%", animation: "spin 0.7s linear infinite", flexShrink: 0 }} />
                         Searching...
