@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const BASE = import.meta.env.BASE_URL;
 const img = (name: string) => `${BASE}images/${name}`;
@@ -612,6 +612,7 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
   const [searching, setSearching] = useState(false);
   const [friends, setFriends] = useState<RobloxUser[]>([]);
   const [loadingFriends, setLoadingFriends] = useState(false);
+  const searchGenRef = useRef(0);
 
   const AMOUNTS = [25, 50, 100, 200];
 
@@ -643,36 +644,49 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
   }, []);
 
   useEffect(() => {
-    if (search.trim().length < 3) {
+    const q = search.trim();
+    if (q.length < 3) {
       setResults([]);
       setSearching(false);
       return;
     }
+
+    const gen = ++searchGenRef.current;
     setSearching(true);
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
+
+    const doSearch = async (signal: AbortSignal, attempt: number): Promise<void> => {
       try {
-        const res = await fetch(`/api/roblox/search?keyword=${encodeURIComponent(search.trim())}`, { signal: controller.signal });
+        const res = await fetch(`/api/roblox/search?keyword=${encodeURIComponent(q)}`, { signal });
+        if (gen !== searchGenRef.current) return;
         const data = await res.json() as { users: { name: string; username: string; avatar: string; verified: boolean }[] };
+        if (gen !== searchGenRef.current) return;
         const apiUsers = data.users ?? [];
-        const q = search.trim().toLowerCase();
+        const qLower = q.toLowerCase();
         const friendMatches = friends.filter(f =>
-          f.username.toLowerCase().includes(q) || f.name.toLowerCase().includes(q)
+          f.username.toLowerCase().includes(qLower) || f.name.toLowerCase().includes(qLower)
         );
         const combined = [
           ...friendMatches,
           ...apiUsers.filter(u => !friendMatches.some(f => f.username.toLowerCase() === u.username.toLowerCase())),
         ];
-        setResults(combined);
-      } catch (err) {
-        if ((err as Error).name !== "AbortError") {
-          const q = search.trim().toLowerCase();
-          setResults(friends.filter(f => f.username.toLowerCase().includes(q) || f.name.toLowerCase().includes(q)));
+        if (combined.length === 0 && attempt < 2) {
+          await new Promise(r => setTimeout(r, 800));
+          if (gen !== searchGenRef.current) return;
+          return doSearch(signal, attempt + 1);
         }
-      } finally {
-        if (!controller.signal.aborted) setSearching(false);
+        setResults(combined);
+        setSearching(false);
+      } catch (err) {
+        if (gen !== searchGenRef.current) return;
+        if ((err as Error).name === "AbortError") return;
+        const qLower = q.toLowerCase();
+        setResults(friends.filter(f => f.username.toLowerCase().includes(qLower) || f.name.toLowerCase().includes(qLower)));
+        setSearching(false);
       }
-    }, 600);
+    };
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => { void doSearch(controller.signal, 0); }, 500);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [search, friends]);
 
