@@ -672,11 +672,14 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
 
   const Avatar = ({ src, name, size = 40 }: { src: string; name: string; size?: number }) => {
     const [err, setErr] = useState(false);
-    return err ? (
+    const initials = (name?.[0] ?? "?").toUpperCase();
+    const fallbackEl = (
       <div style={{ width: size, height: size, borderRadius: "50%", background: "#374151", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: size * 0.35, fontWeight: 700, flexShrink: 0 }}>
-        {name[0]?.toUpperCase()}
+        {initials}
       </div>
-    ) : (
+    );
+    if (!src || err) return fallbackEl;
+    return (
       <img src={src} alt={name} onError={() => setErr(true)}
         style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", flexShrink: 0, background: "#374151" }} />
     );
@@ -847,14 +850,14 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
                       <div style={{ padding: "14px", color: "#6b7280", fontSize: 14, textAlign: "center" }}>No users found</div>
                     ) : (
                       results.map(u => (
-                        <div key={u.username || u.name} onClick={() => pickUser(u)}
+                        <div key={u.username || u.name} onClick={e => { e.stopPropagation(); pickUser(u); }}
                           style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", cursor: "pointer", transition: "background 0.12s" }}
                           onMouseEnter={e => (e.currentTarget.style.background = "#2e3140")}
                           onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
-                          <Avatar src={u.avatar} name={u.name} size={36} />
+                          <Avatar src={u.avatar} name={u.name || u.username} size={36} />
                           <div>
                             <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                              <span style={{ color: "#fff", fontWeight: 500, fontSize: 14 }}>{u.name}</span>
+                              <span style={{ color: "#fff", fontWeight: 500, fontSize: 14 }}>{u.name || u.username}</span>
                               {u.verified && (
                                 <img src={VERIFIED_BADGE} alt="Verified" style={{ width: 13, height: 13, objectFit: "contain", flexShrink: 0 }} />
                               )}
