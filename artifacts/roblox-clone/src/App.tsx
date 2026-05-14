@@ -649,18 +649,19 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
       return;
     }
     setSearching(true);
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/roblox/search?keyword=${encodeURIComponent(search.trim())}`);
+        const res = await fetch(`/api/roblox/search?keyword=${encodeURIComponent(search.trim())}`, { signal: controller.signal });
         const data = await res.json() as { users: { name: string; username: string; avatar: string; verified: boolean }[] };
         setResults(data.users ?? []);
-      } catch {
-        setResults([]);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") setResults([]);
       } finally {
-        setSearching(false);
+        if (!controller.signal.aborted) setSearching(false);
       }
     }, 400);
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); controller.abort(); };
   }, [search]);
 
   const pickUser = (u: typeof selectedUser) => {
