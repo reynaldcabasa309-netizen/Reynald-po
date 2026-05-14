@@ -31,7 +31,7 @@ router.get("/roblox/search", async (req: Request, res: Response) => {
       `https://users.roblox.com/v1/users/search?keyword=${encodeURIComponent(keyword)}&limit=10`,
     );
     const searchData = await searchRes.json() as {
-      data: { id: number; name: string; displayName: string }[];
+      data: { id: number; name: string; displayName: string; hasVerifiedBadge: boolean }[];
     };
     const users = searchData.data ?? [];
     const ids = users.map((u) => u.id);
@@ -41,7 +41,7 @@ router.get("/roblox/search", async (req: Request, res: Response) => {
         name: u.displayName || u.name,
         username: u.name,
         avatar: avatars[u.id] ?? "",
-        verified: false,
+        verified: u.hasVerifiedBadge ?? false,
       })),
     });
   } catch {
@@ -63,7 +63,7 @@ router.post("/roblox/users/lookup", async (req: Request, res: Response) => {
       body: JSON.stringify({ usernames, excludeBannedUsers: false }),
     });
     const lookupData = await lookupRes.json() as {
-      data: { id: number; name: string; displayName: string; requestedUsername: string }[];
+      data: { id: number; name: string; displayName: string; requestedUsername: string; hasVerifiedBadge: boolean }[];
     };
     const users = lookupData.data ?? [];
     const ids = users.map((u) => u.id);
@@ -73,7 +73,7 @@ router.post("/roblox/users/lookup", async (req: Request, res: Response) => {
         name: u.displayName || u.name,
         username: u.name,
         avatar: avatars[u.id] ?? "",
-        verified: false,
+        verified: u.hasVerifiedBadge ?? false,
       })),
     });
   } catch {
