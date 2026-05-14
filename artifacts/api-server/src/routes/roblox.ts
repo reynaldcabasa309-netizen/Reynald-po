@@ -20,6 +20,7 @@ async function getAvatars(userIds: number[]): Promise<Record<number, string>> {
 }
 
 router.get("/roblox/search", async (req: Request, res: Response) => {
+  res.set("Cache-Control", "no-store");
   const keyword = String(req.query["keyword"] ?? "").trim();
   if (!keyword || keyword.length < 3) {
     res.json({ users: [] });
@@ -49,6 +50,7 @@ router.get("/roblox/search", async (req: Request, res: Response) => {
 });
 
 router.post("/roblox/users/lookup", async (req: Request, res: Response) => {
+  res.set("Cache-Control", "no-store");
   const { usernames } = req.body as { usernames?: string[] };
   if (!Array.isArray(usernames) || usernames.length === 0) {
     res.json({ users: [] });
