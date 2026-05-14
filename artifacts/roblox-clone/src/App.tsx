@@ -654,15 +654,27 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
       try {
         const res = await fetch(`/api/roblox/search?keyword=${encodeURIComponent(search.trim())}`, { signal: controller.signal });
         const data = await res.json() as { users: { name: string; username: string; avatar: string; verified: boolean }[] };
-        setResults(data.users ?? []);
+        const apiUsers = data.users ?? [];
+        const q = search.trim().toLowerCase();
+        const friendMatches = friends.filter(f =>
+          f.username.toLowerCase().includes(q) || f.name.toLowerCase().includes(q)
+        );
+        const combined = [
+          ...friendMatches,
+          ...apiUsers.filter(u => !friendMatches.some(f => f.username.toLowerCase() === u.username.toLowerCase())),
+        ];
+        setResults(combined);
       } catch (err) {
-        if ((err as Error).name !== "AbortError") setResults([]);
+        if ((err as Error).name !== "AbortError") {
+          const q = search.trim().toLowerCase();
+          setResults(friends.filter(f => f.username.toLowerCase().includes(q) || f.name.toLowerCase().includes(q)));
+        }
       } finally {
         if (!controller.signal.aborted) setSearching(false);
       }
-    }, 400);
+    }, 600);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [search]);
+  }, [search, friends]);
 
   const pickUser = (u: typeof selectedUser) => {
     setSelectedUser(u);
