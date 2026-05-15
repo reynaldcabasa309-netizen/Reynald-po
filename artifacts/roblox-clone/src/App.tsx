@@ -715,28 +715,23 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
   };
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 50, display: "flex", justifyContent: "flex-end" }}>
-      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.55)" }} />
-      <div style={{
-        position: "relative", width: 400, maxWidth: "100vw", height: "100%",
-        background: "#1a1b1e", display: "flex", flexDirection: "column",
-        boxShadow: "-8px 0 40px rgba(0,0,0,0.7)", borderLeft: "1px solid #2a2d36",
-        animation: "slideInRight 0.22s cubic-bezier(0.22,1,0.36,1)",
-      }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.6)" }} />
+      <div style={{ position: "relative", width: 420, maxWidth: "calc(100vw - 32px)", maxHeight: "85vh", background: "#17181c", display: "flex", flexDirection: "column", boxShadow: "0 8px 40px rgba(0,0,0,0.7)", border: "1px solid #2a2d36", borderRadius: 20 }}>
 
         {/* Header */}
-        <div style={{ padding: "14px 12px 14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #22252e", flexShrink: 0 }}>
+        <div style={{ padding: "12px 16px 12px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid #22252e" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <img src={ROBLOX_PLUS} alt="" style={{ width: 22, height: 22, objectFit: "contain" }} />
-            <h2 style={{ color: "#fff", fontWeight: 700, fontSize: 17, margin: 0 }}>Send Robux</h2>
+            <img src={ROBLOX_PLUS} alt="" style={{ width: 20, height: 20, objectFit: "contain" }} />
+            <h2 style={{ color: "#fff", fontWeight: 700, fontSize: 16, margin: 0 }}>Send Robux</h2>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 5, background: "#252830", borderRadius: 8, padding: "5px 10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
               <RobuxIcon size={14} />
               <span style={{ color: "#fff", fontWeight: 600, fontSize: 14 }}>{robuxBalance.toLocaleString()}</span>
             </div>
             <button onClick={onClose}
-              style={{ width: 36, height: 36, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", background: "#2563eb", transition: "background 0.15s", flexShrink: 0 }}
+              style={{ width: 36, height: 36, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", background: "#2563eb", transition: "background 0.15s" }}
               onMouseEnter={e => (e.currentTarget.style.background = "#1d4ed8")}
               onMouseLeave={e => (e.currentTarget.style.background = "#2563eb")}>
               <XIcon size={14} />
@@ -948,10 +943,7 @@ function SendRobuxModal({ robuxBalance, onClose, onSend, robloxUser = "" }: { ro
           </div>
         )}
       </div>
-      <style>{`
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
-      `}</style>
+      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }
