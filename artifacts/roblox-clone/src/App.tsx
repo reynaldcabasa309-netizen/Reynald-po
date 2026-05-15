@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 
 const BASE = import.meta.env.BASE_URL;
 const img = (name: string) => `${BASE}images/${name}`;
@@ -1212,139 +1212,71 @@ function UserAvatar({ username, avatarUrl, size = 32, radius = "50%" }: { userna
 function LeftSidebar({ robloxUser, robloxAvatarUrl: robloxAvatarUrlProp, onOpenSendRobux }: { robloxUser: string; robloxAvatarUrl?: string; onOpenSendRobux: () => void }) {
   const user = robloxUser || "Guest";
   const [avatarUrl, setAvatarUrl] = useState(() => localStorage.getItem("roblox_avatar_url") || robloxAvatarUrlProp || "");
+  const [active, setActive] = useState("Home");
   useEffect(() => {
     const handler = () => setAvatarUrl(localStorage.getItem("roblox_avatar_url") || "");
     window.addEventListener("roblox_user_changed", handler);
     return () => window.removeEventListener("roblox_user_changed", handler);
   }, []);
 
+  const items: { label: string; badge?: number; icon: ReactNode }[] = [
+    { label: "Home", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg> },
+    { label: "People", badge: 8, icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> },
+    { label: "Discover", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg> },
+    { label: "Avatar", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg> },
+    { label: "Marketplace", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg> },
+    { label: "Create", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> },
+    { label: "Robux", icon: <RobuxIcon size={20} /> },
+    { label: "Premium", icon: <img src={ROBLOX_PLUS} alt="" style={{ width: 20, height: 20, objectFit: "contain" }} /> },
+    { label: "Messages", badge: 3, icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg> },
+  ];
+
   return (
     <aside style={{
-      width: 288, flexShrink: 0, height: "100%", overflowY: "auto", overflowX: "hidden",
-      background: "#0d0e11", borderRight: "1px solid #1e2028",
-      display: "flex", flexDirection: "column",
+      width: 56, flexShrink: 0, height: "100%", overflowY: "auto", overflowX: "hidden",
+      background: "#1a1a1a", borderRight: "1px solid #2a2a2a",
+      display: "flex", flexDirection: "column", alignItems: "center",
+      paddingTop: 8, paddingBottom: 8, gap: 2,
     }}>
-      <div style={{ padding: "16px 16px 12px", display: "flex", flexDirection: "column", gap: 16 }}>
-        <nav>
-          <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 2 }}>
-            {/* User profile row */}
-            <li style={{ marginBottom: 6 }}>
-              <button
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "2px 6px 2px 4px",
-                  borderRadius: 8,
-                  transition: "background 0.12s"
-                }}
-                onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.06)")}
-                onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
-              >
-                <SidebarIcon>
-                  <UserAvatar
-                    username={user}
-                    avatarUrl={avatarUrl || undefined}
-                    size={32}
-                  />
-                </SidebarIcon>
+      {/* Avatar at top */}
+      <button
+        title={user}
+        onClick={() => setActive("Profile")}
+        style={{
+          width: 40, height: 40, borderRadius: "50%", overflow: "hidden",
+          marginBottom: 8, flexShrink: 0, border: active === "Profile" ? "2px solid #fff" : "2px solid transparent",
+          transition: "border-color 0.15s",
+        }}
+      >
+        <UserAvatar username={user} avatarUrl={avatarUrl || undefined} size={36} />
+      </button>
 
-                {/* USERNAME + VERIFIED */}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 4,
-                    flex: 1,
-                    overflow: "hidden"
-                  }}
-                >
-                  <span
-                    style={{
-                      color: "#fff",
-                      fontSize: 14,
-                      fontWeight: 600,
-                      textAlign: "left",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap"
-                    }}
-                  >
-                    {user}
-                  </span>
-
-                  {/* ROBLOX VERIFIED BADGE */}
-                  <img
-                    className="verified-badge-icon-player-search-rendered"
-                    src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none'%3E%3Cg clip-path='url(%23clip0_8_46)'%3E%3Crect x='5.88818' width='22.89' height='22.89' transform='rotate(15 5.88818 0)' fill='%230066FF'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M20.543 8.7508L20.549 8.7568C21.15 9.3578 21.15 10.3318 20.549 10.9328L11.817 19.6648L7.45 15.2968C6.85 14.6958 6.85 13.7218 7.45 13.1218L7.457 13.1148C8.058 12.5138 9.031 12.5138 9.633 13.1148L11.817 15.2998L18.367 8.7508C18.968 8.1498 19.942 8.1498 20.543 8.7508Z' fill='white'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='clip0_8_46'%3E%3Crect width='28' height='28' fill='white'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E"
-                    alt="Verified Badge"
-                    title="Verified Badge"
-                    style={{
-                      width: 16,
-                      height: 16,
-                      flexShrink: 0
-                    }}
-                  />
-                </div>
-              </button>
-            </li>
-
-            <SidebarNavItem label="Home" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            } />
-            <SidebarNavItem label="Profile" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            } />
-            <SidebarNavItem label="Roblox Plus" icon={
-              <img src={ROBLOX_PLUS} alt="" style={{ width: 20, height: 20, objectFit: "contain" }} />
-            } />
-            <SidebarNavItem label="Messages" badge={3} icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-            } />
-            <SidebarNavItem label="Friends" badge={8} icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-            } />
-            <SidebarNavItem label="Avatar" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M9 21h6M8 12l-3 5M16 12l3 5"/></svg>
-            } />
-            <SidebarNavItem label="Inventory" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10h16M4 10V6a2 2 0 012-2h12a2 2 0 012 2v4M4 10l1 10h14l1-10M9 14h6"/></svg>
-            } />
-            <SidebarNavItem label="Trade" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
-            } />
-            <SidebarNavItem label="Transactions" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-            } />
-            <SidebarNavItem label="Redeem" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6"/><path d="M2 7h20v5H2z"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
-            } />
-            <SidebarNavItem label="Communities" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><path d="M1 21v-1a7 7 0 0111-5.74M23 21v-1a7 7 0 00-7-6.93"/></svg>
-            } />
-            <SidebarNavItem label="Blog" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            } />
-            <SidebarNavItem label="Official Store" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l1-6h16l1 6"/><path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0"/><path d="M5 21h14a2 2 0 002-2v-8"/><path d="M5 21a2 2 0 01-2-2v-8"/></svg>
-            } />
-            <SidebarNavItem label="Buy Gift Cards" icon={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-4 0v2M8 7V5a2 2 0 00-4 0v2"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="9.5" y1="14.5" x2="14.5" y2="14.5"/></svg>
-            } />
-
-            {/* Roblox Plus promo card */}
-            <li style={{ marginTop: 8 }}>
-              <div style={{ background: "#1a1c22", border: "1px solid #2a2d36", borderRadius: 12, padding: "14px 14px 12px", display: "flex", flexDirection: "column", gap: 8 }}>
-                <img src={ROBLOX_PLUS} alt="" style={{ width: 18, height: 18, objectFit: "contain" }} />
-                <span style={{ color: "#d1d5db", fontSize: 13, lineHeight: 1.4 }}>More fun for less Robux. Subscribe to Roblox Plus.</span>
-                <span style={{ color: "#fff", fontSize: 13, textDecoration: "underline", cursor: "pointer" }}>Subscribe</span>
-              </div>
-            </li>
-
-          </ul>
-        </nav>
-      </div>
+      {items.map(({ label, badge, icon }) => (
+        <button
+          key={label}
+          title={label}
+          onClick={() => { setActive(label); if (label === "Robux") onOpenSendRobux(); }}
+          style={{
+            width: 44, height: 44, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
+            color: active === label ? "#fff" : "#9ca3af",
+            background: active === label ? "rgba(255,255,255,0.12)" : "transparent",
+            position: "relative", flexShrink: 0,
+            transition: "background 0.12s, color 0.12s",
+          }}
+          onMouseEnter={e => { if (active !== label) { e.currentTarget.style.background = "rgba(255,255,255,0.07)"; e.currentTarget.style.color = "#e5e7eb"; } }}
+          onMouseLeave={e => { if (active !== label) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#9ca3af"; } }}
+        >
+          {icon}
+          {badge !== undefined && (
+            <span style={{
+              position: "absolute", top: 5, right: 5,
+              background: "#ef4444", color: "#fff", fontSize: 9, fontWeight: 700,
+              borderRadius: 999, minWidth: 14, height: 14, display: "flex", alignItems: "center", justifyContent: "center",
+              padding: "0 3px", border: "1.5px solid #1a1a1a",
+            }}>{badge}</span>
+          )}
+        </button>
+      ))}
     </aside>
   );
 }
@@ -1650,34 +1582,32 @@ function MainApp({ accessKey, onLogout }: { accessKey: string; onLogout: () => v
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }}>
-      {/* Header — matches real Roblox navbar layout */}
-      <header style={{ height: 52, display: "flex", alignItems: "center", background: "#1a1a1a", borderBottom: "1px solid #2a2a2a", flexShrink: 0, zIndex: 30, paddingLeft: 12, paddingRight: 8 }}>
+      {/* Header — real Roblox navbar layout */}
+      <header style={{ height: 44, display: "flex", alignItems: "center", background: "#1a1a1a", borderBottom: "1px solid #2a2a2a", flexShrink: 0, zIndex: 30, paddingLeft: 0, paddingRight: 0 }}>
 
-        {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", paddingRight: 12, flexShrink: 0 }}>
-          <img src={ROBLOX_LOGO} alt="ROBLOX" style={{ height: 18, objectFit: "contain" }} />
+        {/* Logo — same width as sidebar so they align */}
+        <div style={{ width: 56, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <img src={ROBLOX_LOGO} alt="ROBLOX" style={{ height: 16, objectFit: "contain" }} />
         </div>
 
-        {/* Nav links — left side, right after logo, like real Roblox */}
-        <nav style={{ display: "flex", alignItems: "stretch", height: "100%" }}>
+        {/* Nav links */}
+        <nav style={{ display: "flex", alignItems: "stretch", height: "100%", paddingLeft: 4 }}>
           {NAV_TABS.map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
               style={{
-                padding: "0 16px", height: "100%", fontSize: 14, fontWeight: 600,
+                padding: "0 14px", height: "100%", fontSize: 13, fontWeight: 600,
                 color: activeTab === tab ? "#fff" : "#9ca3af",
                 borderBottom: `2px solid ${activeTab === tab ? "#fff" : "transparent"}`,
-                letterSpacing: "0.01em",
-                transition: "all 0.15s",
+                transition: "all 0.12s", whiteSpace: "nowrap",
               }}
-              onMouseEnter={e => { if (activeTab !== tab) { e.currentTarget.style.color = "#e5e7eb"; e.currentTarget.style.borderBottomColor = "#4b5563"; } }}
-              onMouseLeave={e => { if (activeTab !== tab) { e.currentTarget.style.color = "#9ca3af"; e.currentTarget.style.borderBottomColor = "transparent"; } }}
+              onMouseEnter={e => { if (activeTab !== tab) { e.currentTarget.style.color = "#e5e7eb"; } }}
+              onMouseLeave={e => { if (activeTab !== tab) { e.currentTarget.style.color = "#9ca3af"; } }}
             >{tab}</button>
           ))}
         </nav>
 
-        {/* Search bar — right side, expands to fill remaining space, like real Roblox */}
-        <div style={{ display: "flex", alignItems: "center", background: "#2a2a2a", border: `1px solid ${searchFocused ? "#6b7280" : "#3a3a3a"}`, borderRadius: 4, padding: "0 10px", height: 32, gap: 7, flex: 1, maxWidth: 480, marginLeft: "auto", marginRight: 12, transition: "border-color 0.15s" }}>
-          <SearchIcon />
+        {/* Search bar */}
+        <div style={{ display: "flex", alignItems: "center", background: "#2a2a2a", border: `1px solid ${searchFocused ? "#6b7280" : "#3a3a3a"}`, borderRadius: 4, height: 30, flex: 1, maxWidth: 360, marginLeft: "auto", marginRight: 8, overflow: "hidden", transition: "border-color 0.15s" }}>
           <input
             type="search"
             placeholder="Search"
@@ -1685,64 +1615,66 @@ function MainApp({ accessKey, onLogout }: { accessKey: string; onLogout: () => v
             onChange={e => setSearchQuery(e.target.value)}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
-            style={{ flex: 1, background: "none", border: "none", outline: "none", color: "#fff", fontSize: 13, minWidth: 0 }}
+            style={{ flex: 1, background: "none", border: "none", outline: "none", color: "#fff", fontSize: 13, padding: "0 10px", minWidth: 0 }}
           />
+          <button style={{ width: 32, height: 30, display: "flex", alignItems: "center", justifyContent: "center", background: "#3a3a3a", color: "#9ca3af", flexShrink: 0, borderLeft: "1px solid #444" }}>
+            <SearchIcon />
+          </button>
         </div>
 
-        {/* Right side action buttons */}
-        <div style={{ display: "flex", alignItems: "center", gap: 2, flexShrink: 0 }}>
+        {/* Right side — friend requests | messages | notifications | robux | avatar+username */}
+        <div style={{ display: "flex", alignItems: "center", gap: 0, flexShrink: 0, paddingRight: 8 }}>
 
-          {/* Notification bell */}
-          <button style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, color: "#9ca3af", position: "relative", transition: "all 0.15s" }}
+          {/* Friend requests */}
+          <button title="Friend Requests" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, color: "#9ca3af", position: "relative", transition: "all 0.12s" }}
             onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.07)"; e.currentTarget.style.color = "#fff"; }}
             onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#9ca3af"; }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
-            </svg>
-            <span style={{ position: "absolute", top: 5, right: 5, width: 8, height: 8, background: "#ef4444", borderRadius: "50%", border: "1.5px solid #1a1a1a" }} />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            <span style={{ position: "absolute", top: 4, right: 4, background: "#ef4444", color: "#fff", fontSize: 9, fontWeight: 700, borderRadius: 999, minWidth: 13, height: 13, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 3px", border: "1.5px solid #1a1a1a" }}>8</span>
           </button>
 
-          {/* Chat bubble */}
-          <button style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, color: "#9ca3af", transition: "all 0.15s" }}
+          {/* Messages */}
+          <button title="Messages" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, color: "#9ca3af", position: "relative", transition: "all 0.12s" }}
             onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.07)"; e.currentTarget.style.color = "#fff"; }}
             onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#9ca3af"; }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-            </svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            <span style={{ position: "absolute", top: 4, right: 4, background: "#ef4444", color: "#fff", fontSize: 9, fontWeight: 700, borderRadius: 999, minWidth: 13, height: 13, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 3px", border: "1.5px solid #1a1a1a" }}>3</span>
+          </button>
+
+          {/* Notifications */}
+          <button title="Notifications" style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, color: "#9ca3af", position: "relative", transition: "all 0.12s" }}
+            onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.07)"; e.currentTarget.style.color = "#fff"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#9ca3af"; }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <span style={{ position: "absolute", top: 4, right: 4, width: 8, height: 8, background: "#ef4444", borderRadius: "50%", border: "1.5px solid #1a1a1a" }} />
           </button>
 
           {/* Robux balance */}
-          <button onClick={() => setShowSendRobux(true)}
-            style={{ display: "flex", alignItems: "center", gap: 5, padding: "4px 10px", borderRadius: 6, transition: "background 0.15s" }}
+          <button onClick={() => setShowSendRobux(true)} title="Robux"
+            style={{ display: "flex", alignItems: "center", gap: 5, padding: "4px 8px", borderRadius: 6, transition: "background 0.12s" }}
             onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.07)")}
             onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
             <RobuxIcon size={16} />
-            <span style={{ color: "#fff", fontSize: 14, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{robuxBalance.toLocaleString()}</span>
+            <span style={{ color: "#fff", fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{robuxBalance.toLocaleString()}</span>
           </button>
 
           {/* Avatar + username */}
           <button onClick={() => setShowSettings(true)}
-            style={{ display: "flex", alignItems: "center", gap: 7, padding: "4px 8px", borderRadius: 6, transition: "background 0.15s" }}
+            style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 8px", borderRadius: 6, transition: "background 0.12s" }}
             onMouseEnter={e => (e.currentTarget.style.background = "rgba(255,255,255,0.07)")}
             onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
-            <UserAvatar username={robloxUser || "?"} avatarUrl={robloxAvatarUrl || undefined} size={28} />
+            <div style={{ width: 26, height: 26, borderRadius: "50%", overflow: "hidden", flexShrink: 0 }}>
+              <UserAvatar username={robloxUser || "?"} avatarUrl={robloxAvatarUrl || undefined} size={26} />
+            </div>
             {robloxUser && (
-              <span style={{ color: "#d1d5db", fontSize: 13, fontWeight: 500, maxWidth: 90, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{robloxUser}</span>
+              <span style={{ color: "#d1d5db", fontSize: 12, fontWeight: 500, maxWidth: 80, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{robloxUser}</span>
             )}
-          </button>
-
-          {/* Settings gear */}
-          <button onClick={() => setShowSettings(true)}
-            style={{ width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, color: "#9ca3af", transition: "all 0.15s" }}
-            onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.07)"; e.currentTarget.style.color = "#fff"; }}
-            onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#9ca3af"; }}>
-            <SettingsIcon size={16} />
           </button>
 
           {/* Admin */}
           {accessKey === "ADMIN" && (
-            <button onClick={() => setShowAdmin(true)}
-              style={{ width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, color: "#9ca3af", transition: "all 0.15s" }}
+            <button onClick={() => setShowAdmin(true)} title="Admin"
+              style={{ width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 6, color: "#9ca3af", transition: "all 0.12s" }}
               onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.07)"; e.currentTarget.style.color = "#fff"; }}
               onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#9ca3af"; }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
