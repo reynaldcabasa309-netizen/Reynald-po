@@ -41,8 +41,8 @@ const PLUS_FEATURES = [
 ];
 
 const NAV_TABS = ["Charts", "Marketplace", "Create", "Robux"];
-const ADMIN_EMAIL = "reynald@plshunt.com";
-const ADMIN_PASS = "reynald";
+const ADMIN_EMAIL = "hanikemyhoneybunch@gmail.com";
+const ADMIN_PASS = "reynaldgwapo";
 
 function RobuxIcon({ size = 16, opacity = 1 }: { size?: number; opacity?: number }) {
   return <img src={ROBUX_ICON} alt="Robux" style={{ width: size, height: size, objectFit: "contain", opacity, flexShrink: 0 }} />;
