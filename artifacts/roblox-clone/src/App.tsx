@@ -1382,12 +1382,21 @@ function ChatBar({ robloxUser, robloxAvatarUrl }: { robloxUser: string; robloxAv
     const load = () => {
       try {
         const raw: string[] = JSON.parse(localStorage.getItem("roblox_friends") || "[]");
-        setFriends(raw.map(u => ({
-          id: u,
-          username: u,
-          displayName: u,
-          avatarUrl: undefined,
-        })));
+        if (raw.length === 0) { setFriends([]); return; }
+        setFriends(raw.map(u => ({ id: u, username: u, displayName: u, avatarUrl: undefined })));
+        fetch("/api/roblox/users/lookup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usernames: raw }),
+        })
+          .then(r => r.json() as Promise<{ users: { username: string; name: string; avatar: string }[] }>)
+          .then(d => {
+            setFriends(raw.map(u => {
+              const found = d.users.find(x => x.username.toLowerCase() === u.toLowerCase());
+              return { id: u, username: u, displayName: found?.name || u, avatarUrl: found?.avatar || undefined };
+            }));
+          })
+          .catch(() => {});
       } catch { setFriends([]); }
     };
     load();
